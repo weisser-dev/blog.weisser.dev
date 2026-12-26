@@ -1,0 +1,28 @@
+name: Deploy
+
+# Cloudflare Pages' own GitHub integration builds on every push to main, but its
+# deployment sometimes gets stuck in "queued" and never actually builds (seen on
+# 2026-11-13 and 2026-12-03 - weeks of posts went live only once a later push
+# happened to get through). This triggers a fresh Cloudflare Pages deployment
+# directly via its API as a second, independent path - same project, same
+# build config (Cloudflare still does the actual Jekyll build).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deployment
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/84cd06daaa518df08cd83cf5a5ffe9a0/pages/projects/blog-weisser-dev/deployments"
