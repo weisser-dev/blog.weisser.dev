@@ -1,6 +1,6 @@
 ---
 title: "Retro-Gaming auf altem Fire TV, gebaut mit Claude: zuerst PS1 und Atari"
-date: 2026-12-26
+date: 2026-12-15
 lang: de
 ref: retro-gaming-on-fire-tv-with-claude
 categories: [operations]
