@@ -5,6 +5,13 @@
   de: Eine experimentelle Oberfläche, um Coding-Agenten auf einer smarten Brille zu begleiten und mit ihnen zu interagieren.
   website: https://weisser-dev.github.io/openglassui/
   source: https://github.com/weisser-dev/openglassui
+- name: kinesis-v2
+  category_en: Wearables · macOS
+  category_de: Wearables · macOS
+  en: Control your Mac with the Meta Neural Band, slides included, in five languages. Successor of callbacked/kinesis.
+  de: Den Mac mit dem Meta Neural Band steuern, auch Folien, in fünf Sprachen. Nachfolger von callbacked/kinesis.
+  website: https://weisser-dev.github.io/kinesis-v2/
+  source: https://github.com/weisser-dev/kinesis-v2
 - name: OpenAgentix
   category_en: AI · Open source
   category_de: KI · Open Source
