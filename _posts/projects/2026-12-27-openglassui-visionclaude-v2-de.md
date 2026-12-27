@@ -1,46 +1,18 @@
 ---
-title: "OpenGlassUI und VisionClaude v2: Coding-Agenten auf der smarten Brille, in beide Richtungen"
-date: 2026-12-26
+title: "OpenGlassUI trifft VisionClaude v2: Antwortkarten und Neural-Band-Gesten auf der Meta Ray-Ban Display"
+date: 2026-12-27
 lang: de
-ref: visionclaude-v2
+ref: openglassui-visionclaude-v2
 categories: [projects]
 tags: [wearables, claude-code, agents, open-source, homelab, tailscale, deutsch]
 read_time: true
 ---
 
-In meinem Beitrag über [Wearables für Coding-Agenten](/blog/2026/11/14/wearables-and-coding-agents-de/) habe ich [OpenGlassUI](https://github.com/weisser-dev/openglassui) vorgestellt: eine Oberfläche, um einem Agenten von der Brille aus zu folgen. Das ist die eine Richtung, der Agent spricht zu mir. In diesem Beitrag geht es um die andere Richtung, der Agent sieht, was ich sehe, und darum, was die beiden Projekte voneinander gelernt haben.
+In meinem Beitrag über [Wearables für Coding-Agenten](/blog/2026/11/14/wearables-and-coding-agents-de/) habe ich [OpenGlassUI](https://github.com/weisser-dev/openglassui) vorgestellt: eine Oberfläche, um einem Agenten von der Brille aus zu folgen. Das ist die eine Richtung, der Agent spricht zu mir. [VisionClaude v2](/blog/2026/12/26/visionclaude-v2-de/), über das ich gestern geschrieben habe, ist die andere Richtung: Der Agent sieht, was ich sehe. Am Ende seiner Roadmap standen die Meta Ray-Ban Display und die Steuerung mit Gesten. In diesem Beitrag geht es um diesen Schritt und darum, was die beiden Projekte voneinander gelernt haben.
 
-## Die andere Richtung: VisionClaude
+## Kurz zur Erinnerung: So funktioniert VisionClaude
 
-[VisionClaude](https://github.com/mrdulasolutions/visionclaude) von [@mrdulasolutions](https://github.com/mrdulasolutions) macht ein Handy oder eine Meta-Brille zu Augen und Ohren einer Claude-Code-Sitzung. Die App schickt ein Kamerabild und meine gesprochene Frage an einen kleinen Channel-Server, der Server gibt beides an eine laufende Claude-Code-Sitzung weiter, und die Antwort kommt als Sprache zurück. Weil es meine eigene Sitzung ist, kann die Antwort alle MCP-Tools und Skills nutzen, die ich schon habe.
-
-Das Projekt hat 447 Sterne und 114 Forks, aber seit Mai 2026 keine Commits mehr, und auf die offenen Pull Requests hat niemand geantwortet. Deshalb habe ich es als **[VisionClaude v2](https://github.com/weisser-dev/visionclaude-v2)** übernommen.
-
-![Die Projektseite von VisionClaude v2 mit einer Konzeptvorschau der Brillenansicht: eine Speisekarte durch die Gläser gesehen und eine kurze Antwortkarte im rechten Glas.]({{ '/assets/img/projects/visionclaude-v2/visionclaude-v2-page-de.jpg' | relative_url }})
-
-*Screenshot der [Projektseite](https://weisser-dev.github.io/visionclaude-v2/).*
-
-### So funktioniert es
-
-Die App spricht mit keinem eigenen Cloud-Dienst. Sie verbindet sich per WebSocket mit dem Channel-Server, der neben Claude Code als MCP-Server mit der experimentellen Fähigkeit `claude/channel` läuft. Jede Nachricht kommt in der Sitzung als Event an, mit dem Text, dem Pfad zum Bild und ein paar Attributen. Claude antwortet über ein `reply`-Tool, und der Server macht daraus Audio von ElevenLabs oder lässt das Handy die Antwort vorlesen.
-
-Modellverbindung, Login, Tools und Berechtigungen bleiben bei Claude Code. Das Handy ist nur Kamera, Mikrofon, Lautsprecher und jetzt auch Steuerung für das Display.
-
-### Ein verwaistes Projekt übernehmen
-
-Angefangen habe ich mit den sechs offenen Pull Requests im ursprünglichen Repository:
-
-- **Gemergt:** Sicherheitskorrekturen im Channel-Server ([#6](https://github.com/mrdulasolutions/visionclaude/pull/6)), das Entfernen eingecheckter lokaler Konfiguration ([#8](https://github.com/mrdulasolutions/visionclaude/pull/8)), das Meta Wearables SDK 1.2.0 mit Unterstützung für die Oakley Meta HSTN ([#12](https://github.com/mrdulasolutions/visionclaude/pull/12)) und eine Android-App ([#7](https://github.com/mrdulasolutions/visionclaude/pull/7)).
-- **Überholt:** eine frühere Portierung auf SDK 1.1.1 ([#10](https://github.com/mrdulasolutions/visionclaude/pull/10)), weil #12 denselben Weg mit einem neueren SDK geht.
-- **Nicht gemergt:** ein Web-Client ([#11](https://github.com/mrdulasolutions/visionclaude/pull/11)), der standardmäßig jede Nachricht samt Bild an einen anderen lokalen Dienst weiterschickte und einen Endpunkt ohne Token-Prüfung ergänzte.
-
-Zu jedem habe ich einen Kommentar hinterlassen, damit die Autorinnen und Autoren wissen, wo ihre Arbeit gelandet ist. Danach habe ich die Forks durchgesehen. Von 114 hatten 52 eigene Commits, die meisten davon aber nur einen GitHub-Actions-Workflow für eine unsignierte IPA oder eine festgelegte SDK-Version: Alle sind am selben Build-Problem hängen geblieben. Einige wenige hatten echte Verbesserungen, und die habe ich übernommen, mit den ursprünglichen Autoren in der Commit-Historie: eine Korrektur für WebSocket-Verbindungen, die sich bei jedem Neuverbinden verdoppelten, HTTP über Tailscale MagicDNS, „Stopp“ sagen zum Unterbrechen, einen Modus „Lesen & Übersetzen“ und die Idee, zum Sprechen auf die Brille zu tippen.
-
-### Was v2 dazubringt
-
-- **Deine Sprache.** Die App folgt der Sprache des Handys: Spracherkennung, Apple-Stimme und Claudes Antwort. Jede Nachricht trägt ein Attribut `lang`, und der Channel weist Claude an, in dieser Sprache zu antworten, auch wenn der Prompt des Modus oder der Text im Bild in einer anderen Sprache ist. Die Oberfläche der App gibt es auf Deutsch.
-- **Modellauswahl in der App.** Sonnet, Opus oder Haiku mit einem Tippen. Der Server schaltet die laufende Sitzung um, indem er `/model` in ihr Terminal tippt, und merkt sich die Wahl für den nächsten Start. Für Sprache nehme ich standardmäßig Sonnet: Wer etwas anschaut und auf die Antwort wartet, empfindet ein paar Sekunden schnell als lang.
-- **Ein Heimserver statt eines Laptops.** Ich lasse den Channel in einem Docker-Container auf meinem Heimserver laufen: Claude Code mit meinem Abo-Login in tmux, eine Neustart-Schleife und ein Healthcheck. Mit Port 443 nutzt die App `https` und `wss`, damit läuft sie hinter Caddy oder `tailscale serve`, und das Handy erreicht den Server von überall im Tailnet.
+Die App schickt ein Kamerabild und meine gesprochene Frage an einen kleinen Channel-Server. Der Server läuft neben Claude Code als MCP-Server mit der experimentellen Fähigkeit `claude/channel` und gibt beides an die laufende Sitzung weiter. Claude antwortet über ein `reply`-Tool, und die Antwort kommt als Sprache zurück. Modellverbindung, Login, Tools und Berechtigungen bleiben bei Claude Code. Das Handy ist nur Kamera, Mikrofon, Lautsprecher und jetzt auch Steuerung für das Display. Was hinter dem Projekt steckt, was v2 dazubringt und auf wessen Arbeit es aufbaut, steht im [ersten Beitrag](/blog/2026/12/26/visionclaude-v2-de/).
 
 ## Web-App oder native App
 

@@ -1,46 +1,18 @@
 ---
-title: "OpenGlassUI and VisionClaude v2: Coding Agents on Smart Glasses, in Both Directions"
-date: 2026-12-26
+title: "OpenGlassUI Meets VisionClaude v2: Answer Cards and Neural Band Gestures on the Meta Ray-Ban Display"
+date: 2026-12-27
 lang: en
-ref: visionclaude-v2
+ref: openglassui-visionclaude-v2
 categories: [projects]
 tags: [wearables, claude-code, agents, open-source, homelab, tailscale]
 read_time: true
 ---
 
-In my post on [wearable interfaces for coding agents](/blog/2026/11/14/wearables-and-coding-agents/) I introduced [OpenGlassUI](https://github.com/weisser-dev/openglassui): an interface for following an agent from a pair of glasses. That is one direction, the agent talking to me. This post is about the other direction, the agent seeing what I see, and about what the two projects taught each other.
+In my post on [wearable interfaces for coding agents](/blog/2026/11/14/wearables-and-coding-agents/) I introduced [OpenGlassUI](https://github.com/weisser-dev/openglassui): an interface for following an agent from a pair of glasses. That is one direction, the agent talking to me. [VisionClaude v2](/blog/2026/12/26/visionclaude-v2/), which I wrote about yesterday, is the other direction: the agent seeing what I see. Its roadmap ended with the Meta Ray-Ban Display and gesture control. This post is about that step, and about what the two projects taught each other.
 
-## The other direction: VisionClaude
+## Recap: how VisionClaude works
 
-[VisionClaude](https://github.com/mrdulasolutions/visionclaude) by [@mrdulasolutions](https://github.com/mrdulasolutions) turns a phone or Meta glasses into the eyes and ears of a Claude Code session. The app sends a camera frame and my spoken question to a small channel server, the server hands both to a running Claude Code session, and the answer comes back as speech. Because it is my own session, the answer can use every MCP tool and skill I already have.
-
-The project has 447 stars and 114 forks, but no commits since May 2026, and its open pull requests had no answer. So I picked it up as **[VisionClaude v2](https://github.com/weisser-dev/visionclaude-v2)**.
-
-![The VisionClaude v2 project page with a concept preview of the glasses view: a menu seen through the lenses and a short answer card in the right lens.]({{ '/assets/img/projects/visionclaude-v2/visionclaude-v2-page-en.jpg' | relative_url }})
-
-*Screenshot of the [project page](https://weisser-dev.github.io/visionclaude-v2/).*
-
-### How it works
-
-The app does not talk to a cloud service of its own. It connects over WebSocket to the channel server, which runs next to Claude Code as an MCP server with the experimental `claude/channel` capability. Each message arrives in the session as an event with the text, the image path and a few attributes. Claude answers through a `reply` tool, and the server turns that into ElevenLabs audio or lets the phone speak it.
-
-The model connection, the login, the tools and the permissions all stay with Claude Code. The phone is only a camera, a microphone, a speaker and now a display controller.
-
-### Picking up an orphaned project
-
-I started with the six open pull requests in the original repository:
-
-- **Merged:** security fixes in the channel server ([#6](https://github.com/mrdulasolutions/visionclaude/pull/6)), removing committed local configuration ([#8](https://github.com/mrdulasolutions/visionclaude/pull/8)), Meta Wearables SDK 1.2.0 with Oakley Meta HSTN support ([#12](https://github.com/mrdulasolutions/visionclaude/pull/12)) and an Android app ([#7](https://github.com/mrdulasolutions/visionclaude/pull/7)).
-- **Superseded:** an earlier SDK 1.1.1 port ([#10](https://github.com/mrdulasolutions/visionclaude/pull/10)), because #12 takes the same approach on a newer SDK.
-- **Not merged:** a web client ([#11](https://github.com/mrdulasolutions/visionclaude/pull/11)) that forwarded every message and image to another local service by default and added an endpoint without a token check.
-
-I left a comment on each one so the authors know where their work went. Then I went through the forks. Of 114, 52 had commits of their own, but most were a GitHub Actions workflow for an unsigned IPA or a pinned SDK version: everyone ran into the same build problem. A few had real improvements, and I took those over with their authors in the commit history: a fix for WebSocket connections that doubled on every reconnect, HTTP over Tailscale MagicDNS, saying "stop" to interrupt, a Read & Translate mode and the idea of tapping the glasses to talk.
-
-### What v2 adds
-
-- **Your language.** The app follows the phone's language: speech recognition, the Apple voice and Claude's reply. Every message carries a `lang` attribute, and the channel tells Claude to answer in it even if the mode prompt or the text in the picture is in another language. The app UI is translated to German.
-- **Model selection in the app.** Sonnet, Opus or Haiku with one tap. The server switches the running session by typing `/model` into its terminal and keeps the choice for the next start. For voice I default to Sonnet; waiting for an answer while looking at something feels long very quickly.
-- **A home server instead of a laptop.** I run the channel in a Docker container on my home server: Claude Code with my subscription login in tmux, a restart loop and a health check. Port 443 makes the app use `https` and `wss`, so it works behind Caddy or `tailscale serve`, and the phone reaches it from anywhere in the tailnet.
+The app sends a camera frame and my spoken question to a small channel server. The server runs next to Claude Code as an MCP server with the experimental `claude/channel` capability and hands both to the running session. Claude answers through a `reply` tool, and the answer comes back as speech. The model connection, the login, the tools and the permissions all stay with Claude Code. The phone is only a camera, a microphone, a speaker and now a display controller. The background, what v2 adds and whose work it builds on are in [the first post](/blog/2026/12/26/visionclaude-v2/).
 
 ## Web app or native app
 
