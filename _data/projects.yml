@@ -12,6 +12,13 @@
   de: Den Mac mit dem Meta Neural Band steuern, auch Folien, in fünf Sprachen. Nachfolger von callbacked/kinesis.
   website: https://weisser-dev.github.io/kinesis-v2/
   source: https://github.com/weisser-dev/kinesis-v2
+- name: VisionClaude v2
+  category_en: Wearables · AI
+  category_de: Wearables · KI
+  en: Phone or Meta glasses as the eyes and ears of your own Claude Code session, in your language. Successor of mrdulasolutions/visionclaude.
+  de: Handy oder Meta-Brille als Augen und Ohren der eigenen Claude-Code-Sitzung, in deiner Sprache. Nachfolger von mrdulasolutions/visionclaude.
+  website: https://weisser-dev.github.io/visionclaude-v2/
+  source: https://github.com/weisser-dev/visionclaude-v2
 - name: OpenAgentix
   category_en: AI · Open source
   category_de: KI · Open Source
